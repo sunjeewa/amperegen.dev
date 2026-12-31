@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch (_) {}
+  </script>
+  <title>amperegen — Bare-Metal C++20/CUDA LLM Inference Engine</title>
+  <meta name="description" content="Single-binary, zero-Python C++20/CUDA multimodal LLM inference engine for NVIDIA GPUs (sm_80 to sm_121). Native NVFP4, Blackwell FP4, FITQ 2.0, and lossless speculative decoding from 12 GB RTX 3060 to RTX 5090.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://amperegen.dev/">
+  <meta property="og:title" content="amperegen — Bare-Metal C++20/CUDA LLM Inference Engine">
+  <meta property="og:description" content="One binary, zero Python. Up to 1,049 tok/s peak decode on RTX 5090 and 153 tok/s 35B MoE on a 12 GB RTX 3060 with lossless speculative decoding.">
+  <meta property="og:image" content="https://amperegen.dev/assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="amperegen — Bare-Metal C++20/CUDA LLM Inference Engine">
+  <meta name="twitter:description" content="Single-binary C++20/CUDA inference engine for NVIDIA GPUs (12 GB to 80 GB VRAM). NVFP4, Blackwell FP4, FITQ 2.0, Vision, Web Chat & live HUD.">
+  <meta name="twitter:image" content="https://amperegen.dev/assets/social-card.png">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-128.png" type="image/png" sizes="128x128">
+  <link rel="canonical" href="https://amperegen.dev/">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#main-heading">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner container">
+      <a class="site-logo" href="#top" aria-label="amperegen home">
+        <svg class="logo-mark" viewBox="0 0 360 360" width="28" height="28" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="strata-lime" x1="60" y1="140" x2="340" y2="330" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="var(--lime-start)"/>
+              <stop offset="65%" stop-color="var(--lime-mid)"/>
+              <stop offset="100%" stop-color="var(--lime-end)"/>
+            </linearGradient>
+          </defs>
+          <polygon points="156,32 204,32 220,68 140,68" fill="var(--mark-ink)"/>
+          <polygon points="132,84 228,84 244,120 116,120" fill="var(--mark-ink)"/>
+          <polygon points="109,136 165,136 149,172 93,172" fill="var(--mark-ink)"/>
+          <polygon points="195,136 251,136 267,172 211,172" fill="url(#strata-lime)"/>
+          <polygon points="85,188 141,188 125,224 69,224" fill="var(--mark-ink)"/>
+          <polygon points="219,188 275,188 291,224 235,224" fill="url(#strata-lime)"/>
+          <polygon points="62,240 298,240 314,276 46,276" fill="url(#strata-lime)"/>
+          <polygon points="38,292 96,292 80,328 22,328" fill="url(#strata-lime)"/>
+          <polygon points="264,292 322,292 338,328 280,328" fill="url(#strata-lime)"/>
+        </svg>
+        <span class="wordmark">ampere<span class="wordmark-accent">gen</span></span>
+        <span class="version-pill">v0.6.0</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <button
+          class="menu-button"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+          <span>Menu</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="#quickstart">Quick Start</a></li>
+          <li><a href="#benchmarks">Benchmarks</a></li>
+          <li><a href="#models">Models</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li>
+            <a class="nav-cta" href="https://github.com/sunjeewa/amperegen" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" id="theme-toggle" type="button">
+        <span class="theme-opt theme-opt-light">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <span class="visually-hidden">Switch to light theme</span>
+        </span>
+        <span class="theme-opt theme-opt-dark">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
+          </svg>
+          <span class="visually-hidden">Switch to dark theme</span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">SINGLE-BINARY · ZERO PYTHON · C++20 &amp; CUDA SM_80–SM_121</p>
+          <h1 id="main-heading" tabindex="-1">Bare-metal LLM inference for NVIDIA GPUs.</h1>
+          <p class="lead">
+            One self-contained executable with custom PTX Tensor Core kernels, lossless CUDA-graphed speculative decoding, native Vision, OpenAI HTTP/SSE, embedded Web Chat, and a live telemetry HUD. Runs on a single <strong>12&nbsp;GB RTX&nbsp;3060</strong> up to an <strong>RTX&nbsp;5090</strong> or <strong>80&nbsp;GB CMP&nbsp;170HX</strong>.
+          </p>
+
+          <div class="install-box">
+            <div class="install-bar">
+              <fieldset class="segmented" aria-label="Operating system">
+                <legend class="visually-hidden">Choose operating system for installer</legend>
+                <label class="seg-opt">
+                  <input type="radio" name="install-os" value="windows" checked>
+                  <span>Windows (PowerShell)</span>
+                </label>
+                <label class="seg-opt">
+                  <input type="radio" name="install-os" value="linux">
+                  <span>Linux (x86_64 / ARM64)</span>
+                </label>
+              </fieldset>
+              <span class="install-note">Bundles CUDA runtime · SHA-256 verified</span>
+            </div>
+
+            <div class="cmd-row">
+              <pre class="cmd-code"><code id="hero-install-cmd">irm https://amperegen.dev/install.ps1 | iex</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="hero-install-cmd" aria-label="Copy install command">
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+
+            <div class="hero-links">
+              <a href="https://github.com/sunjeewa/amperegen/releases" target="_blank" rel="noopener noreferrer">Download .zip / .deb / .rpm</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://github.com/sunjeewa/amperegen/blob/main/INSTALL.md" target="_blank" rel="noopener noreferrer">Build from source</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://github.com/sunjeewa/amperegen/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a>
+            </div>
+          </div>
+        </div>
+
+        <ul class="hero-stats" role="list" aria-label="Headline benchmark metrics">
+          <li class="stat-card stat-card-accent">
+            <span class="stat-label">PEAK DECODE · RTX 5090</span>
+            <strong class="stat-value">1,049 <span class="stat-unit">tok/s</span></strong>
+            <span class="stat-sub">Muse-Glimmer-30B NVFP4 + DFlash2 b=16</span>
+          </li>
+          <li class="stat-card">
+            <span class="stat-label">6-DOMAIN AVG · RTX 5090</span>
+            <strong class="stat-value">577 <span class="stat-unit">tok/s</span></strong>
+            <span class="stat-sub">Qwen4-35B-A3B NVFP4 · 21.6K tok/s 8K prefill</span>
+          </li>
+          <li class="stat-card">
+            <span class="stat-label">12 GB GPU · RTX 3060</span>
+            <strong class="stat-value">153 <span class="stat-unit">tok/s</span></strong>
+            <span class="stat-sub">Qwen4-35B FITQ2-1.75bpw · 93.3% HumanEval</span>
+          </li>
+          <li class="stat-card">
+            <span class="stat-label">SPECULATIVE PARITY</span>
+            <strong class="stat-value">256/256 <span class="stat-unit">exact</span></strong>
+            <span class="stat-sub">Bit-for-bit lossless greedy verification</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Live HUD Video Showcase -->
+    <section class="section hud-showcase">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">BUILT-IN SILICON HUD &amp; BLACKWELL SM_120A FP4</p>
+            <h2>Live telemetry at over 1,000 tokens per second.</h2>
+          </div>
+          <p class="section-desc">
+            Every <code>amperegen</code> server ships with an embedded <code>/dashboard</code> HUD, a zero-CDN <code>/chat</code> UI with native MathML rendering, and non-blocking SQLite WAL telemetry—no Prometheus, Grafana, or Node.js required.
+          </p>
+        </div>
+
+        <figure class="video-frame">
+          <video
+            controls
+            loading="lazy"
+            muted
+            playsinline
+            width="1920"
+            height="1080"
+            poster="assets/hud-rtx5090-muse-sm120a-poster.png"
+            preload="metadata"
+          >
+            <source src="assets/hud-rtx5090-muse-sm120a.mp4" type="video/mp4">
+            Your browser does not support embedded MP4 video.
+            <a href="assets/hud-rtx5090-muse-sm120a.mp4">Download the RTX 5090 HUD recording</a>.
+          </video>
+          <figcaption class="video-caption">
+            <strong>Unedited live capture:</strong> NVIDIA GeForce RTX 5090 32&nbsp;GB running <code>Muse-Glimmer-1.5-30B-NVFP4</code> + 50L Vision + DFlash2 <code>b=16</code> with native Blackwell <code>sm_120a</code> FP4 Tensor Core MMA—hitting <strong>1,049&nbsp;tok/s peak decode</strong>, <strong>5.98K&nbsp;tok/s prefill</strong>, and <strong>115.6&nbsp;ms</strong> 8K warm prefix TTFT at <code>temperature=0.0</code>.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Interactive GPU / VRAM Quick Start -->
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">ZERO-GUESSWORK LAUNCH RECIPES</p>
+            <h2>Pick your GPU. Copy. Run.</h2>
+          </div>
+          <p class="section-desc">
+            Model architecture and quantization format are auto-detected from <code>--model-path</code>. 24&nbsp;GB and 32&nbsp;GB GPUs auto-size CPU offload and KV pools out of the box.
+          </p>
+        </div>
+
+        <div class="recipe-shell">
+          <div class="recipe-controls">
+            <fieldset class="gpu-picker" aria-label="GPU VRAM profile">
+              <legend class="visually-hidden">Select your NVIDIA GPU</legend>
+              <label class="gpu-tab">
+                <input type="radio" name="gpu-profile" value="3060" checked>
+                <span class="gpu-name">RTX 3060 · 12 GB</span>
+                <span class="gpu-meta">FITQ 2.0 · 153 tok/s</span>
+              </label>
+              <label class="gpu-tab">
+                <input type="radio" name="gpu-profile" value="4090">
+                <span class="gpu-name">RTX 3090 / 4090 · 24 GB</span>
+                <span class="gpu-meta">Auto-offload · 470 tok/s</span>
+              </label>
+              <label class="gpu-tab">
+                <input type="radio" name="gpu-profile" value="5090">
+                <span class="gpu-name">RTX 5090 · 32 GB</span>
+                <span class="gpu-meta">Blackwell FP4 · 577–1,049 tok/s</span>
+              </label>
+              <label class="gpu-tab">
+                <input type="radio" name="gpu-profile" value="170hx">
+                <span class="gpu-name">CMP 170HX · 80 GB</span>
+                <span class="gpu-meta">100% VRAM · 1.58M KV</span>
+              </label>
+            </fieldset>
+
+            <fieldset class="segmented" aria-label="Launch command operating system">
+              <legend class="visually-hidden">Select operating system for launch command</legend>
+              <label class="seg-opt">
+                <input type="radio" name="recipe-os" value="windows" checked>
+                <span>Windows</span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="recipe-os" value="linux">
+                <span>Linux</span>
+              </label>
+            </fieldset>
+          </div>
+
+          <div class="recipe-panel" id="recipe-panel">
+            <div class="recipe-summary">
+              <div>
+                <h3 id="recipe-title">Qwen4-35B-A3B-FITQ2-1.75bpw + DFlash2</h3>
+                <p id="recipe-note">Fits a 35B MoE model into 8.4&nbsp;GB GPU weights with 69K–79K KV context and 93.3% HumanEval pass@1. Requires &ge;32&nbsp;GB system RAM for pinned CPU PLE offload.</p>
+              </div>
+              <dl class="recipe-metrics">
+                <div>
+                  <dt>Weights VRAM</dt>
+                  <dd id="recipe-vram">8.4 GB</dd>
+                </div>
+                <div>
+                  <dt>KV Context Pool</dt>
+                  <dd id="recipe-kv">69K–79K tok</dd>
+                </div>
+                <div>
+                  <dt>Measured Speed</dt>
+                  <dd id="recipe-speed">153 avg / 244 peak tok/s</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="cmd-row cmd-row-block">
+              <pre class="cmd-code"><code id="recipe-cmd">amperegen.exe `
+  --model-path C:\models\Qwen4-35B-A3B-FITQ2-1.75bpw `
+  --draft-path C:\models\Qwen4-35B-A3B-Dflash2 `
+  --ple-offload cpu --ple-fp8 on --embed-offload cpu `
+  --no-vision --kv-pool-gb 0.7 --max-running-requests 1 `
+  --prefix-cache-slots 0 --chunked-prefill-size 1024 `
+  --context-length 65536 --host 0.0.0.0 --port 8000</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="recipe-cmd" aria-label="Copy launch command">
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+
+            <div class="recipe-footer">
+              <span id="recipe-links">
+                Weights: <a href="https://huggingface.co/Morrowmake/Qwen4-35B-A3B-FITQ2-1.75bpw" target="_blank" rel="noopener noreferrer">Morrowmake/Qwen4-35B-A3B-FITQ2-1.75bpw</a>
+                + <a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2" target="_blank" rel="noopener noreferrer">RadixArk/Qwen4-35B-A3B-Dflash2</a>
+              </span>
+              <span class="recipe-endpoints">
+                Open <code>http://127.0.0.1:8000</code> for Chat · <code>/dashboard</code> for Live HUD
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benchmarks -->
+    <section class="section" id="benchmarks">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">REPRODUCIBLE HTTP/SSE BENCHMARKS · TEMPERATURE 0.0</p>
+            <h2>Numbers measured end-to-end, not synthetic micro-loops.</h2>
+          </div>
+          <p class="section-desc">
+            Every result below was captured over live OpenAI <code>/v1/chat/completions</code> SSE using <code>tools/bench_standard.py --preset standard --temperature 0.0</code> with greedy output coherence verified.
+          </p>
+        </div>
+
+        <div class="bench-split">
+          <!-- Visual bar chart: RTX 5090 Battle Royale -->
+          <div class="card">
+            <div class="card-head">
+              <h3>RTX 5090 32&nbsp;GB — 7-Engine Battle Royale</h3>
+              <span class="tag">Qwen4-35B-A3B · 6-Domain Decode Mean</span>
+            </div>
+            <p class="card-sub">
+              Same single RTX 5090 32&nbsp;GB GPU (600&nbsp;W, CUDA 13.2). SGLang 1.0 &amp; vLLM 0.35 nightly did not finish on 32&nbsp;GB due to draft graph hang / JIT timeout.
+            </p>
+
+            <ol class="bar-list">
+              <li class="bar-item bar-item-winner">
+                <div class="bar-meta">
+                  <span class="bar-name">amperegen <small>NVFP4 + DFlash2 b=8</small></span>
+                  <strong class="bar-val">577.2 tok/s <span class="delta">1.98&times; #2</span></strong>
+                </div>
+                <div class="bar-track" aria-hidden="true"><span class="bar-fill" style="--pct: 100%"></span></div>
+              </li>
+              <li class="bar-item">
+                <div class="bar-meta">
+                  <span class="bar-name">Strata v0.2.30 <small>UD-Q4_K_XL + MTP</small></span>
+                  <strong class="bar-val">290.9 tok/s</strong>
+                </div>
+                <div class="bar-track" aria-hidden="true"><span class="bar-fill bar-fill-muted" style="--pct: 50.4%"></span></div>
+              </li>
+              <li class="bar-item">
+                <div class="bar-meta">
+                  <span class="bar-name">llama.cpp <small>UD-Q4_K_XL + MTP-3</small></span>
+                  <strong class="bar-val">247.1 tok/s</strong>
+                </div>
+                <div class="bar-track" aria-hidden="true"><span class="bar-fill bar-fill-muted" style="--pct: 42.8%"></span></div>
+              </li>
+              <li class="bar-item">
+                <div class="bar-meta">
+                  <span class="bar-name">Tortoise v0.1.4 <small>NVFP4 + MTP-2</small></span>
+                  <strong class="bar-val">221.8 tok/s</strong>
+                </div>
+                <div class="bar-track" aria-hidden="true"><span class="bar-fill bar-fill-muted" style="--pct: 38.4%"></span></div>
+              </li>
+              <li class="bar-item">
+                <div class="bar-meta">
+                  <span class="bar-name">llama.cpp <small>UD-Q4_K_XL Vanilla</small></span>
+                  <strong class="bar-val">176.0 tok/s</strong>
+                </div>
+                <div class="bar-track" aria-hidden="true"><span class="bar-fill bar-fill-muted" style="--pct: 30.5%"></span></div>
+              </li>
+              <li class="bar-item">
+                <div class="bar-meta">
+                  <span class="bar-name">TensorFold v1.4.2 <small>NVFP4 + DFlash2</small></span>
+                  <strong class="bar-val">89.3 tok/s</strong>
+                </div>
+                <div class="bar-track" aria-hidden="true"><span class="bar-fill bar-fill-muted" style="--pct: 15.5%"></span></div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Blackwell sm_120a A/B card -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Native Blackwell <code>sm_120a</code> FP4 MMA</h3>
+              <span class="tag tag-accent">Same-GPU A/B · RTX 5090</span>
+            </div>
+            <p class="card-sub">
+              Hardware <code>mma.sync.kind::mxf4nvf4.block_scale</code> vs <code>sm_80</code> W4A16 on <code>Muse-Glimmer-1.5-30B-NVFP4</code> + 50L Vision + DFlash2 <code>b=16</code> (<code>256/256</code> exact greedy parity).
+            </p>
+
+            <dl class="ab-grid">
+              <div class="ab-cell">
+                <dt>Cold Prefill (512 tok)</dt>
+                <dd><strong>4,887 tok/s</strong> <span class="delta">+81.9%</span></dd>
+                <dd class="ab-base">from 2,686 tok/s (185 &rarr; 102 ms)</dd>
+              </div>
+              <div class="ab-cell">
+                <dt>Cold Prefill (8K tok)</dt>
+                <dd><strong>5,511 tok/s</strong> <span class="delta">+33.7%</span></dd>
+                <dd class="ab-base">from 4,123 tok/s (1.98 &rarr; 1.48 s)</dd>
+              </div>
+              <div class="ab-cell">
+                <dt>8K Warm Prefix TTFT</dt>
+                <dd><strong>115.6 ms</strong> <span class="delta">+80.8%</span></dd>
+                <dd class="ab-base">from 208.9 ms (13.52&times; cache speedup)</dd>
+              </div>
+              <div class="ab-cell">
+                <dt>Concurrency C=4 Agg</dt>
+                <dd><strong>733 tok/s</strong> <span class="delta">+74.1%</span></dd>
+                <dd class="ab-base">from 421 tok/s (1.74&times;)</dd>
+              </div>
+              <div class="ab-cell">
+                <dt>Concurrency C=8 Agg</dt>
+                <dd><strong>760 tok/s</strong> <span class="delta">+91.5%</span></dd>
+                <dd class="ab-base">from 397 tok/s (1.92&times;)</dd>
+              </div>
+              <div class="ab-cell">
+                <dt>Peak Decode (pp512 / HUD)</dt>
+                <dd><strong>1,049 tok/s</strong> <span class="delta">6.98 tok/W</span></dd>
+                <dd class="ab-base">1,008.7 tok/s suite avg · 865 tok/Wh</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Full Responsive Hardware Table -->
+        <div class="table-block">
+          <div tabindex="0" role="region" aria-labelledby="hw-table-caption" class="table-wrapper">
+            <table class="bench-table">
+              <caption id="hw-table-caption">
+                Verified single-GPU throughput across Ampere (<code>sm_80</code>/<code>sm_86</code>), Ada (<code>sm_89</code>), and Blackwell (<code>sm_120a</code>)
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Model &amp; GPU</th>
+                  <th scope="col">VRAM</th>
+                  <th scope="col">6-Domain Avg</th>
+                  <th scope="col">Peak Decode</th>
+                  <th scope="col">8K Prefill</th>
+                  <th scope="col">8K Warm TTFT</th>
+                  <th scope="col">C=8 Agg</th>
+                  <th scope="col">KV Pool</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><strong>Qwen4-35B-A3B</strong> + DFlash2 <small>RTX 5090</small></th>
+                  <td>32 GB</td>
+                  <td><strong>577 tok/s</strong></td>
+                  <td><strong>910 tok/s</strong></td>
+                  <td><strong>21.6K tok/s</strong></td>
+                  <td><strong>41 ms</strong> (10.2&times;)</td>
+                  <td><strong>1,052 tok/s</strong></td>
+                  <td>394K</td>
+                </tr>
+                <tr>
+                  <th scope="row"><strong>Muse-Glimmer-1.5-30B</strong> + DFlash2 b=16 <small>RTX 5090 sm_120a</small></th>
+                  <td>32 GB</td>
+                  <td><strong>406–414 tok/s</strong></td>
+                  <td><strong>1,049 tok/s</strong></td>
+                  <td><strong>5.5K tok/s</strong></td>
+                  <td><strong>116 ms</strong> (13.5&times;)</td>
+                  <td><strong>760 tok/s</strong></td>
+                  <td>428K</td>
+                </tr>
+                <tr>
+                  <th scope="row"><strong>Qwen4-35B-A3B</strong> + DFlash2 <small>RTX 4090 (auto-offload)</small></th>
+                  <td>24 GB</td>
+                  <td><strong>470 tok/s</strong></td>
+                  <td><strong>757 tok/s</strong></td>
+                  <td><strong>14.2K tok/s</strong></td>
+                  <td>67 ms</td>
+                  <td>327 tok/s (C=2)</td>
+                  <td>135K–185K</td>
+                </tr>
+                <tr>
+                  <th scope="row"><strong>Qwen4-35B-A3B</strong> + DFlash2 <small>CMP 170HX 80GB (all VRAM)</small></th>
+                  <td>80 GB</td>
+                  <td><strong>410 tok/s</strong></td>
+                  <td><strong>662 tok/s</strong></td>
+                  <td><strong>17.8K tok/s</strong></td>
+                  <td><strong>63 ms</strong></td>
+                  <td><strong>697 tok/s</strong></td>
+                  <td>1.58M</td>
+                </tr>
+                <tr>
+                  <th scope="row"><strong>Qwen4-35B-A3B</strong> + DFlash2 <small>CMP 170HX 64GB (210W)</small></th>
+                  <td>64 GB</td>
+                  <td><strong>349 tok/s</strong></td>
+                  <td><strong>519 tok/s</strong></td>
+                  <td><strong>12.0K tok/s</strong></td>
+                  <td><strong>99 ms</strong> (7.9&times;)</td>
+                  <td><strong>541 tok/s</strong></td>
+                  <td>1.18M–2.37M</td>
+                </tr>
+                <tr>
+                  <th scope="row"><strong>Qwen4-35B-FITQ2-1.75bpw</strong> + DFlash2 <small>RTX 3060 12GB</small></th>
+                  <td>12 GB</td>
+                  <td><strong>153 tok/s</strong></td>
+                  <td><strong>244 tok/s</strong></td>
+                  <td><strong>2.2K tok/s</strong></td>
+                  <td>—</td>
+                  <td>242 tok/s (C=2)</td>
+                  <td>69K–79K</td>
+                </tr>
+                <tr>
+                  <th scope="row"><strong>Muse-Glimmer-1.5-30B</strong> + DFlash2 b=16 <small>CMP 170HX 80GB</small></th>
+                  <td>80 GB</td>
+                  <td><strong>252 tok/s</strong></td>
+                  <td><strong>632 tok/s</strong></td>
+                  <td><strong>3.1K tok/s</strong></td>
+                  <td><strong>258 ms</strong> (11.3&times;)</td>
+                  <td><strong>322 tok/s</strong></td>
+                  <td>645K</td>
+                </tr>
+                <tr>
+                  <th scope="row"><strong>Mistral 5 Nano (NemoChonk-95B)</strong> + MTP <small>CMP 170HX 80GB</small></th>
+                  <td>80 GB</td>
+                  <td><strong>95 tok/s</strong></td>
+                  <td><strong>114 tok/s</strong></td>
+                  <td><strong>5.3K tok/s</strong></td>
+                  <td><strong>362 ms</strong> (4.8&times;)</td>
+                  <td><strong>194 tok/s</strong></td>
+                  <td>1.24M</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-footnote">
+            Full per-domain breakdowns and 3-way SGLang 1.0 / vLLM 0.35 nightly comparisons live in
+            <a href="https://github.com/sunjeewa/amperegen/blob/main/docs/BENCHMARK.md" target="_blank" rel="noopener noreferrer">docs/BENCHMARK.md</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Models -->
+    <section class="section" id="models">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">MULTIMODAL &amp; MULTI-QUANT SUPPORT</p>
+            <h2>Flagship models from 1.75-bit to BF16.</h2>
+          </div>
+          <p class="section-desc">
+            Zero conversion step required: point <code>--model-path</code> directly at Safetensors or FITQ 2.0 checkpoints.
+          </p>
+        </div>
+
+        <ul class="card-grid card-grid-2" role="list">
+          <li class="card model-card">
+            <div class="card-head">
+              <h3>Qwen4-35B-A3B</h3>
+              <span class="tag tag-accent">NVFP4 · FITQ 2.0</span>
+            </div>
+            <p>30 GDN + 10 QSA + 256-expert MoE + FP8 Per-Layer Embeddings + 27L ViT Vision. Supports DFlash2 <code>b=8</code> external draft or built-in MTP <code>b=4/8</code>. Fits 12&nbsp;GB GPUs at <code>1.75bpw</code> or 24–80&nbsp;GB GPUs in NVFP4.</p>
+          </li>
+          <li class="card model-card">
+            <div class="card-head">
+              <h3>Muse-Glimmer-1.5-30B</h3>
+              <span class="tag tag-accent">NVFP4 · sm_120a FP4 · BF16</span>
+            </div>
+            <p>52L dense architecture (39 SWA-2048 + 13 Global NoPE) with 50L MXFP8/NVFP4 Vision tower and DFlash2 <code>b=16</code> NVFP4 assistant. <code>18.4&nbsp;GiB</code> total weights fit 24&nbsp;GB+ GPUs with zero CPU offload.</p>
+          </li>
+          <li class="card model-card">
+            <div class="card-head">
+              <h3>Mistral 5 Nano (NemoChonk-95B)</h3>
+              <span class="tag">NVFP4 · MTP b=4</span>
+            </div>
+            <p>95B sparse MoE running on a single 80&nbsp;GB GPU with built-in speculative MTP drafting, <code>1.24M</code> KV pool, and <code>194 tok/s</code> aggregate serving at <code>C=8</code>.</p>
+          </li>
+          <li class="card model-card">
+            <div class="card-head">
+              <h3>Qwen3.8-27B &amp; Inkling-2-Mini</h3>
+              <span class="tag">FP8 · INT4 · MXFP8</span>
+            </div>
+            <p>Dense FP8/INT4 models with DFlash2 speculative decoding and looped NVFP4 + MXFP8 MoE architectures with built-in DSpark MTP.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">ENGINEERED FROM FIRST PRINCIPLES</p>
+            <h2>Why one binary beats heavyweight Python stacks.</h2>
+          </div>
+          <p class="section-desc">
+            No PyTorch, no Triton JIT stalls, no fragile Python dependency tree. Cold start to <code>/health</code> takes seconds.
+          </p>
+        </div>
+
+        <ul class="card-grid card-grid-3" role="list">
+          <li class="card">
+            <h3>Native Tensor Core Kernels</h3>
+            <p>Hand-tuned PTX kernels across <code>sm_80</code> to <code>sm_121</code>: packed NVFP4, native Blackwell <code>mxf4nvf4</code> block-scaled FP4, zero-LUT SWAR FITQ 2.0 INT8, FP8, and INT4.</p>
+          </li>
+          <li class="card">
+            <h3>CUDA-Graphed Speculation</h3>
+            <p>Entire decode, draft, and verify paths execute inside captured CUDA graphs with zero host syncs and zero dynamic allocations—verified <code>256/256</code> bit-exact greedy parity.</p>
+          </li>
+          <li class="card">
+            <h3>Hybrid Prefix Caching</h3>
+            <p>Automatic radix/slot prefix caching across GDN recurrent states, SWA windows, and paged FP8/BF16 KV blocks delivers <code>7.9&times;–13.5&times;</code> faster multi-turn TTFT.</p>
+          </li>
+          <li class="card">
+            <h3>Zero-Python Multimodal Stack</h3>
+            <p>Native C++20 safetensors mmap loader, PCRE2 + utf8proc BPE tokenizer, Jinja2 templates, Lanczos-3/bicubic image preprocessing, and streaming OpenAI tool-call parsing.</p>
+          </li>
+          <li class="card">
+            <h3>Embedded Web Chat &amp; MathML</h3>
+            <p>Browse to <code>/</code> for a zero-CDN monochrome dark/light chat UI with browser-local IndexedDB history, native LaTeX-to-MathML rendering, Vision uploads, and collapsible Thinking.</p>
+          </li>
+          <li class="card">
+            <h3>Live HUD &amp; SQLite Telemetry</h3>
+            <p>Real-time tok/s, draft acceptance <code>&tau;</code>, VRAM, clocks, watts, and thermals at <code>/dashboard</code>, backed by a lock-free ring buffer and async SQLite WAL store (zero prompts logged).</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="wordmark">ampere<span class="wordmark-accent">gen</span></span>
+        <span class="footer-meta">Apache-2.0 · Single-binary C++20/CUDA inference engine</span>
+      </div>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          <li><a href="https://github.com/sunjeewa/amperegen" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="https://github.com/sunjeewa/amperegen/releases" target="_blank" rel="noopener noreferrer">Releases</a></li>
+          <li><a href="https://github.com/sunjeewa/amperegen/blob/main/docs/BENCHMARK.md" target="_blank" rel="noopener noreferrer">Benchmarks</a></li>
+          <li><a href="https://github.com/sunjeewa/amperegen/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a></li>
+          <li><a href="https://github.com/sunjeewa/amperegen/blob/main/INSTALL.md" target="_blank" rel="noopener noreferrer">Install Guide</a></li>
+          <li><a href="https://github.com/sunjeewa/amperegen/issues" target="_blank" rel="noopener noreferrer">Issues</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="visually-hidden" aria-live="polite" aria-atomic="true" id="live-announcer"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

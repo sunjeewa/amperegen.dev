@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131820"/>
+      <stop offset="100%" stop-color="#07090D"/>
+    </linearGradient>
+    <linearGradient id="lime" x1="60" y1="140" x2="340" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8DF02B"/>
+      <stop offset="65%" stop-color="#76E02E"/>
+      <stop offset="100%" stop-color="#38D678"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.032" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Rounded obsidian silicon tile -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#grid)"/>
+  <rect x="17" y="17" width="478" height="478" rx="107" stroke="#242D39" stroke-width="2"/>
+
+  <!-- Iconic 6-bar Strata-A Mark (centered in 512x512) -->
+  <g transform="translate(76, 76)">
+    <!-- Bar 0 (top apex) -->
+    <polygon points="156,32 204,32 220,68 140,68" fill="#F2F6FA"/>
+    <!-- Bar 1 (upper strata) -->
+    <polygon points="132,84 228,84 244,120 116,120" fill="#F2F6FA"/>
+    <!-- Bar 2 (split: left white, right lime) -->
+    <polygon points="109,136 165,136 149,172 93,172" fill="#F2F6FA"/>
+    <polygon points="195,136 251,136 267,172 211,172" fill="url(#lime)"/>
+    <!-- Bar 3 (split: left white, right lime) -->
+    <polygon points="85,188 141,188 125,224 69,224" fill="#F2F6FA"/>
+    <polygon points="219,188 275,188 291,224 235,224" fill="url(#lime)"/>
+    <!-- Bar 4 (active tensor crossbar) -->
+    <polygon points="62,240 298,240 314,276 46,276" fill="url(#lime)"/>
+    <!-- Bar 5 (base legs) -->
+    <polygon points="38,292 96,292 80,328 22,328" fill="url(#lime)"/>
+    <polygon points="264,292 322,292 338,328 280,328" fill="url(#lime)"/>
+  </g>
+</svg>
