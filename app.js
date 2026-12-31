@@ -289,7 +289,16 @@
     });
   }
 
-  /* ---------- 6. Respect prefers-reduced-motion on Video ---------- */
+  /* ---------- 6. HUD Video 2x Speed + prefers-reduced-motion ---------- */
+  const hudVideo = document.getElementById('hud-video');
+  if (hudVideo) {
+    hudVideo.defaultPlaybackRate = 2.0;
+    hudVideo.playbackRate = 2.0;
+    hudVideo.addEventListener('loadedmetadata', () => {
+      hudVideo.playbackRate = 2.0;
+    });
+  }
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   function syncVideoMotion(isReduced) {
     if (!isReduced) return;
