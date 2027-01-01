@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch (_) {}
+  </script>
+  <title>Install amperegen (Windows, Ubuntu/Debian, Fedora) — amperegen</title>
+  <meta name="description" content="Step-by-step guide to install amperegen on Windows 10/11, Ubuntu/Debian, and Fedora Linux.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../posts/post.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="site-logo" href="../" aria-label="amperegen home">
+        <span class="wordmark">ampere<span class="wordmark-accent">gen</span></span>
+        <span class="version-pill">v0.6.0</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-menu">
+          <li><a href="./">Guides</a></li>
+          <li><a href="../#quickstart">Quick Start</a></li>
+          <li><a href="../posts/">Posts</a></li>
+          <li><a class="nav-cta" href="https://github.com/sunjeewa/amperegen" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="post-wrap">
+    <a class="post-back" href="./">← All Guides</a>
+    <div class="post-meta">STEP 1 · INSTALLATION</div>
+    <h1 class="post-title">Install amperegen on Windows, Ubuntu/Debian, or Fedora</h1>
+    <p class="post-lead">You only need an <strong>NVIDIA RTX 30/40/50-series GPU</strong> (Ampere, Ada, Hopper, or Blackwell) with a recent NVIDIA driver.</p>
+
+    <div class="post-body">
+      <h2>Check Your GPU First</h2>
+      <p>Open PowerShell (Windows) or Terminal (Linux) and run:</p>
+      <pre class="post-code">nvidia-smi</pre>
+      <p>If you see your GPU name and VRAM (e.g. <code>RTX 3060 12288MiB</code> or <code>RTX 4090 24564MiB</code>), you're ready.</p>
+
+      <h2>Windows 10 / 11 (Fastest — 1 Command)</h2>
+      <p>Open <strong>PowerShell</strong> and run:</p>
+      <pre class="post-code">irm https://amperegen.dev/install.ps1 | iex</pre>
+      <p>This downloads the latest prebuilt binary (with CUDA runtime bundled), verifies its SHA-256 checksum, and adds <code>amperegen</code> to your PATH. Verify with:</p>
+      <pre class="post-code">amperegen --list-gpus</pre>
+
+      <h2>Ubuntu / Debian (Fastest — 1 Command)</h2>
+      <p>Open Terminal and run:</p>
+      <pre class="post-code">curl -fsSL https://amperegen.dev/install.sh | sh
+amperegen --list-gpus</pre>
+
+      <h2>Fedora (42 / 43 / 44)</h2>
+      <p>You can use the same one-line prebuilt installer above:</p>
+      <pre class="post-code">curl -fsSL https://amperegen.dev/install.sh | sh</pre>
+      <p>Or, if you prefer to build from source on Fedora (with CUDA 12.8+ installed):</p>
+      <pre class="post-code">sudo dnf install -y cmake ninja-build pcre2-devel utf8proc-devel git
+git clone https://github.com/sunjeewa/amperegen.git
+cd amperegen
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+ninja -C build amperegen
+./build/amperegen --list-gpus</pre>
+
+      <h2>Build from Source on Ubuntu / Debian (Optional)</h2>
+      <pre class="post-code">sudo apt-get update
+sudo apt-get install -y cmake ninja-build pkg-config libpcre2-dev libutf8proc-dev git
+git clone https://github.com/sunjeewa/amperegen.git
+cd amperegen
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+ninja -C build amperegen</pre>
+
+      <p style="margin-top:2rem;"><a class="post-back" href="models.html">Next: Step 2 — Pick, Download &amp; Run a Model →</a></p>
+    </div>
+  </main>
+</body>
+</html>

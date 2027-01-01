@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch (_) {}
+  </script>
+  <title>Getting Started Guides — amperegen</title>
+  <meta name="description" content="Step-by-step beginner guides to install amperegen on Windows, Ubuntu/Debian, and Fedora, download models, and start chatting in minutes.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../posts/post.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="site-logo" href="../" aria-label="amperegen home">
+        <span class="wordmark">ampere<span class="wordmark-accent">gen</span></span>
+        <span class="version-pill">v0.6.0</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-menu">
+          <li><a href="./" aria-current="page">Guides</a></li>
+          <li><a href="../#quickstart">Quick Start</a></li>
+          <li><a href="../posts/">Posts</a></li>
+          <li><a class="nav-cta" href="https://github.com/sunjeewa/amperegen" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="post-wrap">
+    <a class="post-back" href="../">← Back to amperegen.dev</a>
+    <div class="post-meta">BEGINNER TUTORIALS · 5 MINUTES TO FIRST TOKEN</div>
+    <h1 class="post-title">Getting Started with amperegen</h1>
+    <p class="post-lead">No Python environments, no Conda, no Docker required. Follow these two short guides to install <code>amperegen</code>, download a model that fits your GPU, and open the built-in web chat.</p>
+
+    <div class="posts-grid">
+      <a class="post-card" href="install.html">
+        <div class="post-meta">STEP 1 · WINDOWS · UBUNTU / DEBIAN · FEDORA</div>
+        <h2>1. Install amperegen on Your OS</h2>
+        <p>One-line installers for Windows (PowerShell) and Linux, NVIDIA driver checks, and clean copy-paste build-from-source instructions for Debian/Ubuntu and Fedora.</p>
+      </a>
+
+      <a class="post-card" href="models.html">
+        <div class="post-meta">STEP 2 · 12 GB TO 80 GB GPUS</div>
+        <h2>2. Pick, Download &amp; Run a Model</h2>
+        <p>Simple "Which GPU do I have?" table (RTX 3060 12 GB, 16 GB cards, RTX 3090/4090 24 GB, RTX 5090 32 GB), exact HuggingFace download commands, and opening the built-in Web Chat &amp; HUD.</p>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

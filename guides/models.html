@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch (_) {}
+  </script>
+  <title>Pick, Download &amp; Run Models — amperegen</title>
+  <meta name="description" content="Choose the right Qwen4 or Muse-Glimmer model for your 12 GB, 16 GB, 24 GB, or 32 GB NVIDIA GPU and start chatting in minutes.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../posts/post.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="site-logo" href="../" aria-label="amperegen home">
+        <span class="wordmark">ampere<span class="wordmark-accent">gen</span></span>
+        <span class="version-pill">v0.6.0</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-menu">
+          <li><a href="./">Guides</a></li>
+          <li><a href="../#quickstart">Quick Start</a></li>
+          <li><a href="../posts/">Posts</a></li>
+          <li><a class="nav-cta" href="https://github.com/sunjeewa/amperegen" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="post-wrap">
+    <a class="post-back" href="./">← All Guides</a>
+    <div class="post-meta">STEP 2 · MODELS &amp; FIRST CHAT</div>
+    <h1 class="post-title">Pick, Download &amp; Run a Model for Your GPU</h1>
+    <p class="post-lead">Pick the row that matches your GPU's VRAM. Every setup below includes the <strong>DFlash2</strong> draft model for 2×–4× faster lossless responses.</p>
+
+    <div class="post-body">
+      <h2>1. Which Model Fits My GPU?</h2>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Your GPU VRAM</th>
+              <th>Recommended Model</th>
+              <th>GPU Weights</th>
+              <th>Expected Speed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>12 GB</strong> (RTX 3060 / 4070)</td><td><code>Morrowmake/Qwen4-35B-A3B-FITQ2-1.75bpw</code></td><td>8.4 GB</td><td>~153 tok/s</td></tr>
+            <tr><td><strong>16 GB</strong> (RTX 4060 Ti 16G / 4080 / 5080)</td><td><code>Morrowmake/Qwen4-35B-A3B-FITQ2-2.75bpw</code></td><td>13.2 GB</td><td>~234+ tok/s</td></tr>
+            <tr><td><strong>24 GB</strong> (RTX 3090 / 4090)</td><td><code>RadixArk/Qwen4-35B-A3B-NVFP4</code></td><td>21.0 GB</td><td>318–384 tok/s</td></tr>
+            <tr><td><strong>32 GB+</strong> (RTX 5090 / 170HX)</td><td><code>RadixArk/Qwen4-35B-A3B-NVFP4</code></td><td>21.0 GB</td><td>410–577 tok/s</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Download the Model + DFlash2 Draft</h2>
+      <p>Install the HuggingFace CLI once (if you don't have it) and download your model + draft into a local <code>models/</code> folder:</p>
+      <pre class="post-code">pip install -U huggingface_hub hf_transfer
+
+# Always download the tiny DFlash2 draft model (~0.5 GB)
+HF_HUB_ENABLE_HF_TRANSFER=1 huggingface-cli download RadixArk/Qwen4-35B-A3B-Dflash2 \
+  --local-dir ./models/Qwen4-35B-A3B-Dflash2
+
+# Example A: 24 GB / 32 GB GPU (NVFP4)
+HF_HUB_ENABLE_HF_TRANSFER=1 huggingface-cli download RadixArk/Qwen4-35B-A3B-NVFP4 \
+  --local-dir ./models/Qwen4-35B-A3B-NVFP4
+
+# Example B: 12 GB GPU (FITQ2-1.75bpw)
+HF_HUB_ENABLE_HF_TRANSFER=1 huggingface-cli download Morrowmake/Qwen4-35B-A3B-FITQ2-1.75bpw \
+  --local-dir ./models/Qwen4-35B-A3B-FITQ2-1.75bpw</pre>
+
+      <h2>3. Start the Server</h2>
+      <p><strong>On 24 GB / 32 GB GPUs (RTX 3090 / 4090 / 5090):</strong></p>
+      <pre class="post-code">amperegen \
+  --model-path ./models/Qwen4-35B-A3B-NVFP4 \
+  --draft-path ./models/Qwen4-35B-A3B-Dflash2 \
+  --prefix-cache-slots 4</pre>
+
+      <p><strong>On 12 GB / 16 GB GPUs (RTX 3060 / 4070 / 4080):</strong></p>
+      <pre class="post-code">amperegen \
+  --model-path ./models/Qwen4-35B-A3B-FITQ2-1.75bpw \
+  --draft-path ./models/Qwen4-35B-A3B-Dflash2 \
+  --ple-offload cpu --ple-fp8 on</pre>
+
+      <h2>4. Open the Built-In Chat &amp; Live HUD</h2>
+      <ul>
+        <li><strong>Web Chat:</strong> Open <code>http://127.0.0.1:8000/chat</code> in your browser.</li>
+        <li><strong>Live Telemetry HUD:</strong> Open <code>http://127.0.0.1:8000/dashboard</code> to watch real-time tok/s, VRAM, and GPU power.</li>
+        <li><strong>Coding Agents (Cline, OpenCode, Continue, etc.):</strong> Point any OpenAI-compatible client to <code>http://127.0.0.1:8000/v1</code>.</li>
+      </ul>
+    </div>
+  </main>
+</body>
+</html>
