@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch (_) {}
+  </script>
+  <title>Benchmark Posts — amperegen</title>
+  <meta name="description" content="Reproducible single-GPU LLM inference benchmarks for amperegen across RTX 3090, RTX 4090, and RTX 5090.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="post.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="site-logo" href="../" aria-label="amperegen home">
+        <span class="wordmark">ampere<span class="wordmark-accent">gen</span></span>
+        <span class="version-pill">v0.6.0</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-menu">
+          <li><a href="../#quickstart">Quick Start</a></li>
+          <li><a href="../#benchmarks">Benchmarks</a></li>
+          <li><a href="./" aria-current="page">Posts</a></li>
+          <li><a class="nav-cta" href="https://github.com/sunjeewa/amperegen" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="post-wrap">
+    <a class="post-back" href="../">← Back to amperegen.dev</a>
+    <div class="post-meta">ENGINEERING &amp; BENCHMARKS</div>
+    <h1 class="post-title">Benchmark Posts</h1>
+    <p class="post-lead">Reproducible, apples-to-apples single-GPU benchmarks run with <code>tools/bench_standard.py --preset standard --fixed-prompts --temperature 0.0</code>.</p>
+
+    <div class="posts-grid">
+      <a class="post-card" href="qwen4-rtx3090-amperegen-vs-tundra.html">
+        <div class="post-meta">Jan 1, 2027 · RTX 3090 24 GB · Qwen4-35B-A3B</div>
+        <h2>Qwen4-35B-A3B on RTX 3090: Amperegen (NVFP4 &amp; FITQ2) vs Tundra (FROST3.5)</h2>
+        <p>Four-way head-to-head on the exact same physical RTX 3090 24 GB: 3.0× faster 512 prefill, 1.68× higher concurrency, 141.6 ms warm 8K TTFT, plus Morrowmake FITQ2-2.75bpw saving 5.3 GB VRAM vs FROST3.5.</p>
+      </a>
+
+      <a class="post-card" href="qwen4-rtx4090-amperegen-vs-tundra.html">
+        <div class="post-meta">Dec 31, 2026 · RTX 4090 24 GB · Qwen4-35B-A3B</div>
+        <h2>Qwen4-35B-A3B on RTX 4090: Amperegen (NVFP4) vs Tundra (FROST3.5)</h2>
+        <p>Same-GPU RTX 4090 benchmark: 14,315 tok/s 8K prefill (3.2× faster at 512), 73 ms mean TTFT (2.8× lower), and 549 tok/s C=4 serving concurrency (1.6× higher) on 4-bit NVIDIA NVFP4.</p>
+      </a>
+
+      <a class="post-card" href="rtx5090-blackwell-native-fp4.html">
+        <div class="post-meta">Dec 31, 2026 · RTX 5090 32 GB · Blackwell sm_120a</div>
+        <h2>Native Blackwell FP4 Tensor Cores on RTX 5090: 24.6K tok/s Qwen4 Prefill</h2>
+        <p>Hardware-verified sm_120a FP4 m16n8k64 kernels on RTX 5090: 1.44×–1.52× faster MoE prefill (24.6K tok/s at 2K–4K, 23.9K at 8K), 108/108 CTests passing, and bit-exact lossless DFlash2 parity.</p>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

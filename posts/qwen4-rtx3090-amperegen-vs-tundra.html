@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch (_) {}
+  </script>
+  <title>Qwen4-35B-A3B on RTX 3090: Amperegen (NVFP4 &amp; FITQ2) vs Tundra — amperegen</title>
+  <meta name="description" content="Head-to-head RTX 3090 24 GB benchmark of Qwen4-35B-A3B across Amperegen (NVIDIA NVFP4, FITQ2-3.75bpw, FITQ2-2.75bpw) and Tundra v0.3.0 (FROST3.5).">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://amperegen.dev/posts/qwen4-rtx3090-amperegen-vs-tundra.html">
+  <meta property="og:title" content="Qwen4-35B-A3B on RTX 3090: Amperegen (NVFP4 &amp; FITQ2) vs Tundra">
+  <meta property="og:description" content="Same physical RTX 3090 24 GB, DFlash2, temperature=0.0. 3.0× faster 512 prefill, 1.68× higher concurrency, 141.6 ms warm 8K TTFT, and FITQ2-2.75bpw at 13.2 GB.">
+  <meta property="og:image" content="https://amperegen.dev/assets/benchmarks/qwen4_rtx3090_benchmark_light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://amperegen.dev/assets/benchmarks/qwen4_rtx3090_benchmark_light.png">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="post.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="site-logo" href="../" aria-label="amperegen home">
+        <span class="wordmark">ampere<span class="wordmark-accent">gen</span></span>
+        <span class="version-pill">v0.6.0</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-menu">
+          <li><a href="../#quickstart">Quick Start</a></li>
+          <li><a href="../#benchmarks">Benchmarks</a></li>
+          <li><a href="./">Posts</a></li>
+          <li><a class="nav-cta" href="https://github.com/sunjeewa/amperegen" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="post-wrap">
+    <a class="post-back" href="./">← All Benchmark Posts</a>
+    <div class="post-meta">Jan 1, 2027 · RTX 3090 24 GB (sm_86, 250 W cap) · Qwen4-35B-A3B</div>
+    <h1 class="post-title">Qwen4-35B-A3B on RTX 3090: Amperegen (NVFP4 &amp; FITQ2) vs Tundra (FROST3.5)</h1>
+    <p class="post-lead">All four runs were executed on the exact same physical RTX 3090 24 GB host (250 W power limit, CUDA 12.8) using identical fixed prompts, DFlash2 speculative decoding, and <code>temperature=0.0</code>.</p>
+
+    <div class="post-body">
+      <figure class="post-figure">
+        <img src="../assets/benchmarks/qwen4_rtx3090_benchmark_light.png" alt="Qwen4-35B-A3B RTX 3090 benchmark: Amperegen NVFP4 and FITQ2 vs Tundra FROST3.5">
+        <figcaption>Full 4-way comparison on RTX 3090 24 GB: Amperegen v0.6.0 (NVFP4, FITQ2-3.75bpw, FITQ2-2.75bpw) vs Tundra v0.3.0 (FROST3.5).</figcaption>
+      </figure>
+
+      <h2>Full Results Table (RTX 3090 24 GB)</h2>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Amperegen NVFP4 (4-bit)</th>
+              <th>Amperegen FITQ2-3.75bpw</th>
+              <th>Amperegen FITQ2-2.75bpw</th>
+              <th>Tundra FROST3.5</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Main GPU Weights</td><td>20.97 GB</td><td>17.52 GB</td><td><strong>13.22 GB</strong></td><td>~18.5 GB</td></tr>
+            <tr><td>Prefill (512)</td><td><strong>5,086 tok/s</strong></td><td>3,943 tok/s</td><td>4,060 tok/s</td><td>1,684 tok/s</td></tr>
+            <tr><td>Prefill (4K)</td><td><strong>5,762 tok/s</strong></td><td>4,583 tok/s</td><td>4,679 tok/s</td><td>3,524 tok/s</td></tr>
+            <tr><td>Prefill (8K)</td><td><strong>5,791 tok/s</strong></td><td>4,646 tok/s</td><td>4,814 tok/s</td><td>4,213 tok/s</td></tr>
+            <tr><td>Prefill (32K)</td><td><strong>5,546 tok/s</strong></td><td>4,498 tok/s</td><td>4,604 tok/s</td><td>4,663 tok/s</td></tr>
+            <tr><td>6-Domain Mean TG</td><td><strong>318.0 tok/s</strong></td><td>242.6 tok/s</td><td>234.4 tok/s</td><td>299.9 tok/s</td></tr>
+            <tr><td>6-Domain Mean TTFT</td><td><strong>157 ms</strong></td><td>205 ms</td><td>201 ms</td><td>445 ms</td></tr>
+            <tr><td>Code / Math / RAG 4K</td><td>259 / <strong>517</strong> / <strong>453</strong></td><td>222 / 348 / 363</td><td>193 / 396 / 350</td><td><strong>271</strong> / 385 / 401</td></tr>
+            <tr><td>Concurrency C=4 Agg</td><td><strong>365.8 tok/s</strong></td><td>247.3 tok/s</td><td>270.4 tok/s</td><td>222.6 tok/s</td></tr>
+            <tr><td>Concurrency C=8 Agg</td><td><strong>346.9 tok/s</strong></td><td>234.1 tok/s</td><td>243.3 tok/s</td><td>206.4 tok/s</td></tr>
+            <tr><td>Warm Turn 2 TTFT (8K)</td><td><strong>141.6 ms</strong> (10.7×)</td><td>—</td><td>—</td><td>258.6 ms (7.8×)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Custom Quant Formats: FITQ2 vs FROST3.5</h2>
+      <p>Comparing Morrowmake's <strong>FITQ2</strong> (on Amperegen) directly against <strong>FROST3.5</strong> (on Tundra) highlights a clear speed-vs-VRAM trade-off: FITQ2-2.75bpw cuts GPU weights to <strong>13.22 GB</strong> (5.3 GB smaller than FROST3.5) while leading on prefill (2.41× faster at 512), TTFT (2.2× lower), and C=4 concurrency, whereas Tundra FROST3.5 leads single-stream (C=1) decode (299.9 vs 234–243 tok/s).</p>
+
+      <figure class="post-figure">
+        <img src="../assets/benchmarks/qwen4_rtx3090_fitq2_vs_frost35_light.png" alt="Qwen4-35B-A3B RTX 3090 benchmark: FITQ2 vs FROST3.5">
+        <figcaption>Direct comparison of FITQ2 (Morrowmake) on Amperegen vs FROST3.5 on Tundra, same RTX 3090 24 GB.</figcaption>
+      </figure>
+
+      <h2>Exact Commands</h2>
+      <pre class="post-code"># Amperegen NVFP4
+amperegen --model-path Qwen4-35B-A3B-NVFP4 --draft-path Qwen4-35B-A3B-Dflash2 \
+  --prefix-cache-slots 4 --context-length 131072
+
+# Amperegen FITQ2 (3.75bpw / 2.75bpw)
+amperegen --model-path Qwen4-35B-A3B-FITQ2-2.75bpw --draft-path Qwen4-35B-A3B-Dflash2 \
+  --ple-offload cpu --ple-fp8 on --context-length 131072
+
+# Tundra v0.3.0
+python3 configs/prepare.py qwen4 --quick-start
+
+# Benchmark harness (identical for all 4 runs)
+python3 tools/bench_standard.py --preset standard --fixed-prompts --temperature 0.0</pre>
+    </div>
+  </main>
+</body>
+</html>

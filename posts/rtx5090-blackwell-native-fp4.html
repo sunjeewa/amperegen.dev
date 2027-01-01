@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch (_) {}
+  </script>
+  <title>Native Blackwell FP4 Tensor Cores on RTX 5090: 24.6K tok/s Qwen4 Prefill — amperegen</title>
+  <meta name="description" content="Hardware-verified sm_120a native FP4 Tensor Core kernels in amperegen on RTX 5090: 24.6K tok/s Qwen4 prefill, 108/108 CTests, lossless DFlash2 parity.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://amperegen.dev/posts/rtx5090-blackwell-native-fp4.html">
+  <meta property="og:title" content="Native Blackwell FP4 Tensor Cores on RTX 5090: 24.6K tok/s Qwen4 Prefill">
+  <meta property="og:description" content="1.44×–1.52× faster MoE prefill on RTX 5090 using native sm_120a m16n8k64 FP4 Tensor Cores, with bit-exact greedy parity.">
+  <meta property="og:image" content="https://amperegen.dev/assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="post.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="site-logo" href="../" aria-label="amperegen home">
+        <span class="wordmark">ampere<span class="wordmark-accent">gen</span></span>
+        <span class="version-pill">v0.6.0</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-menu">
+          <li><a href="../#quickstart">Quick Start</a></li>
+          <li><a href="../#benchmarks">Benchmarks</a></li>
+          <li><a href="./">Posts</a></li>
+          <li><a class="nav-cta" href="https://github.com/sunjeewa/amperegen" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="post-wrap">
+    <a class="post-back" href="./">← All Benchmark Posts</a>
+    <div class="post-meta">Dec 31, 2026 · RTX 5090 32 GB (Blackwell sm_120a) · Qwen4-35B-A3B-NVFP4</div>
+    <h1 class="post-title">Native Blackwell FP4 Tensor Cores on RTX 5090: 24.6K tok/s Qwen4 Prefill</h1>
+    <p class="post-lead">Amperegen now ships native Blackwell <code>sm_120a</code> FP4 Tensor Core kernels (<code>m16n8k64</code>) for NVFP4 models, delivering 1.44×–1.52× faster MoE prefill on RTX 5090 with zero register spills and bit-exact greedy parity.</p>
+
+    <div class="post-body">
+      <h2>RTX 5090 Prefill Throughput (Qwen4-35B-A3B-NVFP4)</h2>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Prompt Length</th>
+              <th>RTX 5090 Prefill (sm_120a FP4)</th>
+              <th>MoE Speedup vs W4A16</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2K tokens</td><td><strong>24,615 tok/s</strong></td><td>1.44×–1.52×</td></tr>
+            <tr><td>4K tokens</td><td><strong>24,559 tok/s</strong></td><td>1.44×–1.52×</td></tr>
+            <tr><td>8K tokens</td><td><strong>23,861 tok/s</strong></td><td>1.44×–1.52×</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Verification Summary</h2>
+      <ul>
+        <li><strong>Full test suite:</strong> <code>108/108</code> CTests passed on RTX 5090 (<code>sm_120a</code>).</li>
+        <li><strong>Lossless speculative decoding:</strong> <code>256/256</code> and <code>48/48</code> bit-exact greedy parity with DFlash2 (<code>b=8</code>).</li>
+        <li><strong>Decode &amp; Verify:</strong> Grouped W4A16 HMMA decode for <code>T &lt; 16</code> (+1.0%–1.8% base decode), <code>-11.4%</code> MoE latency on C=8 verify, and 0 register spills across all 60 kernel instantiations.</li>
+      </ul>
+    </div>
+  </main>
+</body>
+</html>

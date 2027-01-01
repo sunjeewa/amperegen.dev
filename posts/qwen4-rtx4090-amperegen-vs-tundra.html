@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch (_) {}
+  </script>
+  <title>Qwen4-35B-A3B on RTX 4090: Amperegen (NVFP4) vs Tundra (FROST3.5) — amperegen</title>
+  <meta name="description" content="Head-to-head RTX 4090 24 GB benchmark of Qwen4-35B-A3B: Amperegen v0.6.0 (NVIDIA NVFP4) vs Tundra v0.3.0 (FROST3.5).">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://amperegen.dev/posts/qwen4-rtx4090-amperegen-vs-tundra.html">
+  <meta property="og:title" content="Qwen4-35B-A3B on RTX 4090: Amperegen (NVFP4) vs Tundra (FROST3.5)">
+  <meta property="og:description" content="14,315 tok/s 8K prefill (3.2× faster at 512), 73 ms mean TTFT (2.8× lower), and 549 tok/s C=4 serving concurrency on RTX 4090 24 GB.">
+  <meta property="og:image" content="https://amperegen.dev/assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="post.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="site-logo" href="../" aria-label="amperegen home">
+        <span class="wordmark">ampere<span class="wordmark-accent">gen</span></span>
+        <span class="version-pill">v0.6.0</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-menu">
+          <li><a href="../#quickstart">Quick Start</a></li>
+          <li><a href="../#benchmarks">Benchmarks</a></li>
+          <li><a href="./">Posts</a></li>
+          <li><a class="nav-cta" href="https://github.com/sunjeewa/amperegen" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="post-wrap">
+    <a class="post-back" href="./">← All Benchmark Posts</a>
+    <div class="post-meta">Dec 31, 2026 · RTX 4090 24 GB (sm_89) · Qwen4-35B-A3B</div>
+    <h1 class="post-title">Qwen4-35B-A3B on RTX 4090: Amperegen (NVFP4) vs Tundra (FROST3.5)</h1>
+    <p class="post-lead">Head-to-head benchmark on the same RTX 4090 24 GB GPU comparing Amperegen v0.6.0 running 4-bit NVIDIA NVFP4 against Tundra v0.3.0 running 3.5-bit FROST3.5 GGUF, both with DFlash2 speculative decoding and <code>temperature=0.0</code>.</p>
+
+    <div class="post-body">
+      <h2>Results (RTX 4090 24 GB)</h2>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Amperegen v0.6.0 (NVFP4 4-bit)</th>
+              <th>Tundra v0.3.0 (FROST3.5)</th>
+              <th>Advantage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Prefill (512)</td><td><strong>10,628 tok/s</strong></td><td>3,321 tok/s</td><td><strong>Amperegen 3.20×</strong></td></tr>
+            <tr><td>Prefill (4K)</td><td><strong>13,661 tok/s</strong></td><td>8,289 tok/s</td><td><strong>Amperegen 1.65×</strong></td></tr>
+            <tr><td>Prefill (8K)</td><td><strong>14,315 tok/s</strong></td><td>10,186 tok/s</td><td><strong>Amperegen 1.41×</strong></td></tr>
+            <tr><td>Prefill (32K)</td><td><strong>13,828 tok/s</strong></td><td>11,832 tok/s</td><td><strong>Amperegen 1.17×</strong></td></tr>
+            <tr><td>6-Domain Mean TG</td><td>383.5 tok/s</td><td><strong>388.5 tok/s</strong></td><td>Tie (1.01×)</td></tr>
+            <tr><td>6-Domain Mean TTFT</td><td><strong>73 ms</strong></td><td>203 ms</td><td><strong>Amperegen 2.78×</strong></td></tr>
+            <tr><td>Concurrency C=4 Agg</td><td><strong>549.0 tok/s</strong></td><td>342.3 tok/s</td><td><strong>Amperegen 1.60×</strong></td></tr>
+            <tr><td>Concurrency C=8 Agg</td><td><strong>501.4 tok/s</strong></td><td>307.6 tok/s</td><td><strong>Amperegen 1.63×</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li><strong>Prefill &amp; TTFT:</strong> Amperegen's Tensor Core NVFP4 prefill delivers 3.2× higher short-prompt throughput and 2.78× lower average TTFT (73 ms vs 203 ms).</li>
+        <li><strong>Serving Concurrency:</strong> Continuous batching + CUDA-graphed DFlash2 verify scales to 549 tok/s at C=4 and 501 tok/s at C=8 (1.6× higher aggregate throughput).</li>
+        <li><strong>Higher Precision at Parity Decode:</strong> Amperegen runs full 4-bit NVIDIA NVFP4 weights while matching 3.5-bit FROST3.5 on single-stream 6-domain mean decode (~384 vs 389 tok/s).</li>
+      </ul>
+    </div>
+  </main>
+</body>
+</html>
